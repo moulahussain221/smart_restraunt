@@ -1,0 +1,84 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Notifications - Smart Restaurant{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="fas fa-bell me-2"></i>Notifications
+                    </h2>
+                    <p class="text-muted mb-0">Stay updated with your orders and reservations</p>
+                </div>
+                {% if unread_count > 0 %}
+                <form method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-check-double me-1"></i>Mark all as read
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Unread Count Badge -->
+    {% if unread_count > 0 %}
+    <div class="alert alert-info d-flex align-items-center mb-4">
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>{{ unread_count }}</strong> unread notification{{ unread_count|pluralize }}
+    </div>
+    {% endif %}
+
+    <!-- Notifications List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for notification in notifications %}
+                        <div class="list-group-item {% if not notification.is_read %}bg-light{% endif %} border-0">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-1">
+                                        {% if notification.notification_type == 'order' %}
+                                            <i class="fas fa-shopping-bag text-primary me-2"></i>
+                                        {% elif notification.notification_type == 'reservation' %}
+                                            <i class="fas fa-calendar-check text-success me-2"></i>
+                                        {% elif notification.notification_type == 'feedback' %}
+                                            <i class="fas fa-comment-alt text-warning me-2"></i>
+                                        {% else %}
+                                            <i class="fas fa-bell text-secondary me-2"></i>
+                                        {% endif %}
+                                        <strong>{{ notification.title }}</strong>
+                                        {% if not notification.is_read %}
+                                        <span class="badge bg-primary ms-2">New</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="mb-1 text-muted">{{ notification.message }}</p>
+                                    <small class="text-muted">
+                                        <i class="far fa-clock me-1"></i>{{ notification.created_at|timesince }} ago
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="list-group-item border-0 text-center py-5">
+                            <i class="fas fa-bell-slash text-muted fs-1 mb-3"></i>
+                            <h5 class="text-muted">No Notifications</h5>
+                            <p class="text-muted mb-0">You're all caught up!</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

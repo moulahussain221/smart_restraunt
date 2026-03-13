@@ -1,0 +1,146 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Menu - Smart Restaurant{% endblock %}
+
+{% block content %}
+<div class="bg-light py-4">
+    <div class="container">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold"><i class="fas fa-book-open me-2"></i>Our Menu</h2>
+                <p class="text-muted">Browse our delicious selection of dishes</p>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <form method="GET" action="{% url 'menu' %}" class="d-flex gap-2">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" name="search" class="form-control" placeholder="Search menu items..." 
+                               value="{{ search_query|default:'' }}">
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" onchange="window.location.href='?category=' + this.value">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="mb-4">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'menu' %}" class="btn {% if not selected_category %}btn-warning{% else %}btn-outline-dark{% endif %}">
+                    All
+                </a>
+                {% for category in categories %}
+                <a href="{% url 'menu' %}?category={{ category.id }}" 
+                   class="btn {% if selected_category == category.id|stringformat:"s" %}btn-warning{% else %}btn-outline-dark{% endif %}">
+                    {{ category.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Menu Items -->
+        {% if menu_items %}
+        <div class="row g-4">
+            {% for item in menu_items %}
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="card menu-card h-100 border-0 shadow-sm">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-utensils text-white fs-1"></i>
+                    </div>
+                    {% endif %}
+                    
+                    {% if item.is_best_seller %}
+                    <div class="position-absolute top-0 end-0 m-2">
+                        <span class="badge bg-warning text-dark">
+                            <i class="fas fa-star me-1"></i>Best Seller
+                        </span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">{{ item.category.name }}</span>
+                        <h5 class="card-title">{{ item.name }}</h5>
+                        <p class="card-text text-muted small">{{ item.description|truncatechars:80 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 text-warning mb-0">${{ item.price }}</span>
+                            {% if item.available %}
+                            <span class="badge bg-success">Available</span>
+                            {% else %}
+                            <span class="badge bg-danger">Unavailable</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent border-0">
+                        {% if item.available %}
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'menu_detail' item.id %}" class="btn btn-outline-warning">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </a>
+                            <form method="POST" action="{% url 'add_to_cart' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="menu_item_id" value="{{ item.id }}">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-warning w-100">
+                                    <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <button class="btn btn-secondary w-100" disabled>
+                            <i class="fas fa-times me-1"></i>Not Available
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-utensils text-muted fs-1 mb-3"></i>
+            <h4 class="text-muted">No menu items found</h4>
+            <p class="text-muted">Try a different search or category</p>
+            <a href="{% url 'menu' %}" class="btn btn-warning">View All Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .menu-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .menu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}
+

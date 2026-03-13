@@ -1,0 +1,122 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Feedback - Smart Restaurant{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold"><i class="fas fa-comment-alt me-2"></i>Leave Feedback</h2>
+                <p class="text-muted">We value your opinion! Let us know about your experience.</p>
+            </div>
+
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                    <form method="POST" action="{% url 'feedback' %}">
+                        {% csrf_token %}
+                        
+                        <!-- Rating -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How would you rate your experience?</label>
+                            <div class="rating-stars text-center mb-2">
+                                {% for i in "12345" %}
+                                <i class="fas fa-star fa-2x star-rating" data-rating="{{ i }}" style="cursor: pointer;"></i>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" name="rating" id="rating-value" value="5" required>
+                            <div class="text-center">
+                                <span id="rating-text" class="badge bg-warning text-dark">Excellent!</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Comment -->
+                        <div class="mb-4">
+                            <label for="id_comment" class="form-label fw-bold">Your Feedback</label>
+                            <textarea class="form-control" id="id_comment" name="comment" rows="5" 
+                                      placeholder="Tell us about your experience..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning w-100 py-2">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Feedback
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="text-muted">Thank you for taking the time to share your feedback!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.star-rating');
+        const ratingInput = document.getElementById('rating-value');
+        const ratingText = document.getElementById('rating-text');
+        
+        const ratingMessages = {
+            '1': 'Poor',
+            '2': 'Fair',
+            '3': 'Good',
+            '4': 'Very Good',
+            '5': 'Excellent!'
+        };
+        
+        const ratingColors = {
+            '1': 'bg-danger',
+            '2': 'bg-warning',
+            '3': 'bg-info',
+            '4': 'bg-primary',
+            '5': 'bg-success'
+        };
+        
+        function updateStars(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('text-warning');
+                    star.classList.remove('text-muted');
+                } else {
+                    star.classList.remove('text-warning');
+                    star.classList.add('text-muted');
+                }
+            });
+            ratingInput.value = rating;
+            ratingText.textContent = ratingMessages[rating];
+            ratingText.className = 'badge ' + ratingColors[rating] + ' text-dark';
+        }
+        
+        stars.forEach(star => {
+            star.classList.add('text-warning');
+            
+            star.addEventListener('click', function() {
+                updateStars(parseInt(this.dataset.rating));
+            });
+            
+            star.addEventListener('mouseover', function() {
+                updateStars(parseInt(this.dataset.rating));
+            });
+            
+            star.addEventListener('mouseout', function() {
+                updateStars(parseInt(ratingInput.value));
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .star-rating {
+        transition: transform 0.2s, color 0.2s;
+    }
+    
+    .star-rating:hover {
+        transform: scale(1.2);
+    }
+</style>
+{% endblock %}
+

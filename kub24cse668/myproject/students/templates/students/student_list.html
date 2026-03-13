@@ -1,0 +1,99 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Students List - Student Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>All Students</h1>
+        <p class="text-muted">Sorted in ascending order by name</p>
+    </div>
+
+<!-- Search and Add -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <form method="get" class="d-flex">
+            <input type="text" name="search" class="form-control me-2" placeholder="Search by name, roll number, or email..." value="{{ request.GET.search }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if request.GET.search %}
+                <a href="{% url 'students:student_list' %}" class="btn btn-secondary ms-2">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'students:student_create' %}" class="btn btn-success">+ Add New Student</a>
+    </div>
+
+<!-- Students Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Roll No.</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Attendance %</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.roll_number }}</td>
+                        <td>{{ student.first_name }}</td>
+                        <td>{{ student.last_name }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.phone|default:"-" }}</td>
+                        <td>
+                            <span class="{% if student.is_below_70_percent %}attendance-low{% else %}attendance-good{% endif %}">
+                                {{ student.attendance_percentage }}%
+                            </span>
+                        </td>
+                        <td>
+                            {% if student.is_below_70_percent %}
+                                <span class="badge bg-danger">Below 70%</span>
+                            {% else %}
+                                <span class="badge bg-success">Good</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-sm btn-info">View</a>
+                            <a href="{% url 'students:student_update' student.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'students:attendance_detail' student.pk %}" class="btn btn-sm btn-primary">Attendance</a>
+                            <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">No students found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        
+        <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

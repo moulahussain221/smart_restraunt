@@ -1,0 +1,46 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Mark Attendance - Student Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>Daily Attendance</h1>
+        <p class="text-muted">Mark attendance for students</p>
+    </div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5>Select Date and Subject</h5>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-5">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-control" value="{{ today }}" required>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Subject</label>
+                    <select name="subject" class="form-select" required>
+                        <option value="">Select Subject</option>
+                        {% for subject in subjects %}
+                        <option value="{{ subject.pk }}">{{ subject.name }} ({{ subject.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Load Students</button>
+                </div>
+        </form>
+    </div>
+
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h5>Student List</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Select a subject above to load students for attendance marking.</p>
+    </div>
+{% endblock %}

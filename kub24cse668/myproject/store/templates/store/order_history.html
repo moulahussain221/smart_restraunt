@@ -1,0 +1,43 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order History - E-Store{% endblock %}
+
+{% block content %}
+<h2>📦 Order History</h2>
+
+{% if orders %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                    <td>${{ order.total_amount }}</td>
+                    <td>
+                        <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'pending' %}warning{% else %}info{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'store:order_detail' order.id %}" class="btn btn-sm btn-info">View Details</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="alert alert-info">
+        You haven't placed any orders yet. <a href="{% url 'store:product_list' %}">Start shopping!</a>
+    </div>
+{% endif %}
+{% endblock %}
+

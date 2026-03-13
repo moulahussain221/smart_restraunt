@@ -1,0 +1,156 @@
+{% extends 'students/base.html' %}
+
+{% block title %}{{ student.full_name }} - Student Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>{{ student.full_name }}</h1>
+        <p class="text-muted">Roll Number: {{ student.roll_number }}</p>
+    </div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5>Personal Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Email:</strong> {{ student.email }}</p>
+                <p><strong>Phone:</strong> {{ student.phone|default:"-" }}</p>
+                <p><strong>Date of Birth:</strong> {{ student.date_of_birth|default:"-" }}</p>
+                <p><strong>Gender:</strong> {{ student.get_gender_display|default:"-" }}</p>
+                <p><strong>Address:</strong> {{ student.address|default:"-" }}</p>
+                <p><strong>Enrolled:</strong> {{ student.created_at|date:"M d, Y" }}</p>
+            </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5>Attendance Summary</h5>
+            </div>
+            <div class="card-body text-center">
+                <h2 class="{% if student.is_below_70_percent %}text-danger{% else %}text-success{% endif %}">
+                    {{ student.attendance_percentage }}%
+                </h2>
+                <p class="text-muted">Overall Attendance</p>
+                {% if student.is_below_70_percent %}
+                    <div class="alert alert-danger">
+                        <strong>Warning:</strong> Attendance is below 70%!
+                    </div>
+                {% endif %}
+            </div>
+        
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5>Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'students:student_update' student.pk %}" class="btn btn-warning w-100 mb-2">Edit Student</a>
+                <a href="{% url 'students:attendance_detail' student.pk %}" class="btn btn-primary w-100 mb-2">View Attendance</a>
+                <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-danger w-100">Delete Student</a>
+            </div>
+    </div>
+    
+    <div class="col-md-8">
+        <!-- Attendance by Subject -->
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5>Attendance by Subject</h5>
+            </div>
+            <div class="card-body">
+                {% if attendance_by_subject %}
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Present</th>
+                                <th>Total</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for subject_id, data in attendance_by_subject.items %}
+                            <tr>
+                                <td>{{ data.subject.name }}</td>
+                                <td>{{ data.present }}</td>
+                                <td>{{ data.total }}</td>
+                                <td>
+                                    <span class="{% if data.percentage < 70 %}text-danger font-weight-bold{% else %}text-success{% endif %}">
+                                        {{ data.percentage }}%
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No attendance records found.</p>
+                {% endif %}
+            </div>
+        
+        <!-- Recent Attendance -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5>Recent Attendance</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_attendances %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attendance in recent_attendances %}
+                            <tr>
+                                <td>{{ attendance.date }}</td>
+                                <td>{{ attendance.subject.name }}</td>
+                                <td>
+                                    {% if attendance.status == 'present' %}
+                                        <span class="badge bg-success">Present</span>
+                                    {% elif attendance.status == 'absent' %}
+                                        <span class="badge bg-danger">Absent</span>
+                                    {% elif attendance.status == 'late' %}
+                                        <span class="badge bg-warning">Late</span>
+                                    {% else %}
+                                        <span class="badge bg-info">Excused</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No attendance records found.</p>
+                {% endif %}
+            </div>
+        
+        <!-- Uploaded Files -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5>Uploaded Files</h5>
+            </div>
+            <div class="card-body">
+                {% if uploaded_files %}
+                <ul class="list-group">
+                    {% for file in uploaded_files %}
+                    <li class="list-group-item">
+                        <strong>{{ file.title }}</strong>
+                        <br>
+                        <small class="text-muted">{{ file.subject.name }} - {{ file.uploaded_at|date:"M d, Y" }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No files uploaded yet.</p>
+                {% endif %}
+            </div>
+    </div>
+{% endblock %}

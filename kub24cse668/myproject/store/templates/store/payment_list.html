@@ -1,0 +1,45 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Payments - E-Store{% endblock %}
+
+{% block content %}
+<h2>💳 Payment History</h2>
+
+{% if payments %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Payment #</th>
+                <th>Order #</th>
+                <th>Method</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.id }}</td>
+                    <td>{{ payment.order.id }}</td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td>${{ payment.amount }}</td>
+                    <td>
+                        <span class="badge bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'failed' %}danger{% elif payment.status == 'pending' %}warning{% else %}info{% endif %}">
+                            {{ payment.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ payment.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'store:payment_detail' payment.id %}" class="btn btn-sm btn-info">View</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="alert alert-info">No payments found.</div>
+{% endif %}
+{% endblock %}
+

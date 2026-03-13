@@ -1,0 +1,232 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Home - Smart Restaurant{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container position-relative">
+        <div class="row min-vh-75 align-items-center">
+            <div class="col-lg-7 text-white">
+                <h1 class="display-3 fw-bold mb-4 animate__animated animate__fadeInUp">
+                    Welcome to <span class="text-warning">Smart Restaurant</span>
+                </h1>
+                <p class="lead mb-4 animate__animated animate__fadeInUp animate__delay-1s">
+                    Experience the future of dining with our smart restaurant management system. 
+                    Order online, reserve tables, and enjoy a seamless dining experience.
+                </p>
+                <div class="animate__animated animate__fadeInUp animate__delay-2s">
+                    <a href="{% url 'menu' %}" class="btn btn-warning btn-lg me-2 mb-2">
+                        <i class="fas fa-utensils me-2"></i>View Menu
+                    </a>
+                    <a href="{% url 'reservation' %}" class="btn btn-outline-light btn-lg mb-2">
+                        <i class="fas fa-calendar-alt me-2"></i>Reserve Table
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose Us?</h2>
+            <p class="text-muted">Experience dining like never before</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                            <i class="fas fa-mobile-alt text-warning fs-3"></i>
+                        </div>
+                        <h4>Smart Ordering</h4>
+                        <p class="text-muted">Order from your phone with our easy-to-use system. Browse menu, add to cart, and checkout in seconds.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                            <i class="fas fa-calendar-check text-warning fs-3"></i>
+                        </div>
+                        <h4>Easy Reservations</h4>
+                        <p class="text-muted">Book your table in advance with our simple reservation system. Choose your preferred time and date.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                            <i class="fas fa-chart-line text-warning fs-3"></i>
+                        </div>
+                        <h4>Real-time Tracking</h4>
+                        <p class="text-muted">Track your order status in real-time. From pending to ready, stay updated every step of the way.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Best Sellers Section -->
+{% if best_sellers %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0"><i class="fas fa-star text-warning me-2"></i>Best Sellers</h2>
+            <a href="{% url 'menu' %}" class="btn btn-outline-dark">View All <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for item in best_sellers %}
+            <div class="col-md-4 col-lg-2">
+                <div class="card menu-card h-100 border-0 shadow-sm">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 150px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                        <i class="fas fa-utensils text-white fs-1"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h6 class="card-title mb-1">{{ item.name }}</h6>
+                        <p class="text-warning fw-bold mb-0">${{ item.price }}</p>
+                        <span class="badge bg-warning text-dark">Best Seller</span>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{% url 'menu_detail' item.id %}" class="btn btn-sm btn-outline-warning w-100">View</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Items Section -->
+{% if featured_items %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0"><i class="fas fa-fire text-danger me-2"></i>Popular Dishes</h2>
+            <a href="{% url 'menu' %}" class="btn btn-outline-dark">Full Menu <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for item in featured_items %}
+            <div class="col-sm-6 col-lg-3">
+                <div class="card menu-card h-100 border-0 shadow-sm">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 180px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 180px;">
+                        <i class="fas fa-utensils text-white fs-1"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">{{ item.category.name }}</span>
+                        <h5 class="card-title">{{ item.name }}</h5>
+                        <p class="card-text text-muted small">{{ item.description|truncatechars:60 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 text-warning mb-0">${{ item.price }}</span>
+                            {% if item.available %}
+                            <span class="badge bg-success">Available</span>
+                            {% else %}
+                            <span class="badge bg-danger">Unavailable</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        {% if item.available %}
+                        <a href="{% url 'menu_detail' item.id %}" class="btn btn-warning w-100">Order Now</a>
+                        {% else %}
+                        <button class="btn btn-secondary w-100" disabled>Not Available</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Browse by Category</h2>
+            <p class="text-muted">Find exactly what you're looking for</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for category in categories %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'menu' %}?category={{ category.id }}" class="text-decoration-none">
+                    <div class="card category-card border-0 shadow-sm text-center h-100">
+                        <div class="card-body py-4">
+                            <i class="fas fa-utensils text-warning fs-1 mb-3"></i>
+                            <h6 class="text-dark">{{ category.name }}</h6>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="py-5 bg-dark text-white">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3">Ready to Order?</h2>
+        <p class="lead mb-4">Browse our menu and start ordering your favorite dishes today!</p>
+        <a href="{% url 'menu' %}" class="btn btn-warning btn-lg">
+            <i class="fas fa-shopping-cart me-2"></i>Start Ordering
+        </a>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        background-size: cover;
+        background-position: center;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+    
+    .feature-card, .category-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .feature-card:hover, .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+    }
+    
+    .menu-card {
+        transition: transform 0.3s;
+    }
+    
+    .menu-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+    }
+</style>
+{% endblock %}
+

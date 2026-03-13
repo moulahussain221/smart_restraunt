@@ -1,0 +1,112 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Generate QR Codes - Smart Restaurant{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body py-4">
+                    <h2 class="fw-bold mb-2">
+                        <i class="fas fa-qrcode me-2"></i>QR Code Generator
+                    </h2>
+                    <p class="mb-0 opacity-75">Generate QR codes for table ordering</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h5><i class="fas fa-info-circle me-2"></i>How to use:</h5>
+                <ol class="mb-0">
+                    <li>Select a table from the dropdown below</li>
+                    <li>Click "Generate QR Code" to create the QR code</li>
+                    <li>Print and place the QR code on the selected table</li>
+                    <li>Customers can scan the QR code to access the menu directly</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate QR Form -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="fw-bold mb-0">Generate QR Code</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="table_id" class="form-label">Select Table</label>
+                            <select name="table_id" id="table_id" class="form-select" required>
+                                <option value="">-- Select a Table --</option>
+                                {% for table in tables %}
+                                <option value="{{ table.id }}">
+                                    Table {{ table.table_number }} (Capacity: {{ table.capacity }})
+                                </option>
+                                {% empty %}
+                                <option value="">No tables available</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="fas fa-qrcode me-2"></i>Generate QR Code
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="fw-bold mb-0">QR Code Preview</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div id="qr-preview">
+                        <i class="fas fa-qrcode text-muted fs-1 mb-3 d-block"></i>
+                        <p class="text-muted">Select a table and generate QR code</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table List with QR Codes -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h4 class="fw-bold mb-3">All Tables</h4>
+        </div>
+        {% for table in tables %}
+        <div class="col-sm-6 col-lg-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">
+                        <i class="fas fa-chair me-2"></i>Table {{ table.table_number }}
+                    </h5>
+                    <p class="text-muted">Capacity: {{ table.capacity }} people</p>
+                    <span class="badge {% if table.status == 'Available' %}bg-success{% else %}bg-warning{% endif %}">
+                        {{ table.status }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>No tables found. Please add tables in the admin panel.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

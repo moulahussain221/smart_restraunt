@@ -1,0 +1,133 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Kitchen Display - Smart Restaurant{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="fw-bold">
+                    <i class="fas fa-fire me-2"></i>Kitchen Display System
+                </h2>
+                <p class="mb-0">Manage incoming orders in real-time</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Status Tabs -->
+    <ul class="nav nav-pills mb-4" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="pill" href="#pending">
+                <span class="badge bg-warning">{{ pending_count|default:0 }}</span> Pending
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="pill" href="#preparing">
+                <span class="badge bg-info">{{ preparing_count|default:0 }}</span> Preparing
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="pill" href="#ready">
+                <span class="badge bg-success">{{ ready_count|default:0 }}</span> Ready
+            </a>
+        </li>
+    </ul>
+
+    <!-- Orders Grid -->
+    <div class="row g-4">
+        {% for order in active_orders %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card kitchen-order-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-secondary">#{{ order.id }}</span>
+                        <strong>{{ order.user.username }}</strong>
+                    </div>
+                    <small class="text-muted">
+                        {{ order.created_at|timesince }} ago
+                    </small>
+                </div>
+                <div class="card-body">
+                    <h6>Order Items:</h6>
+                    <ul class="list-group list-group-flush">
+                        {% for item in order.items.all %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                            <span>
+                                <strong>{{ item.quantity }}x</strong> {{ item.menu_item.name }}
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    
+                    {% if order.notes %}
+                    <div class="mt-2 p-2 bg-warning bg-opacity-10 rounded">
+                        <small><strong>Note:</strong> {{ order.notes }}</small>
+                    </div>
+                    {% endif %}
+                    
+                    {% if order.table %}
+                    <div class="mt-2">
+                        <span class="badge bg-primary">
+                            <i class="fas fa-chair me-1"></i>Table {{ order.table.table_number }}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <form method="POST" action="{% url 'update_order_status' order.id %}" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                            <option value="Ready" {% if order.status == 'Ready' %}selected{% endif %}>Ready</option>
+                            <option value="Completed" {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-warning">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-check-circle text-success fs-1 mb-3"></i>
+                <h4>No Active Orders</h4>
+                <p class="text-muted">All orders have been completed!</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kitchen-order-card {
+        transition: transform 0.2s;
+    }
+    
+    .kitchen-order-card:hover {
+        transform: scale(1.02);
+    }
+    
+    .card-header {
+        background-color: rgba(0,0,0,0.05);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh every 30 seconds
+    setInterval(function() {
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %}
+

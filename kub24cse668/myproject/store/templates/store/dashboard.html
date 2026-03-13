@@ -1,0 +1,69 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Dashboard - E-Store{% endblock %}
+
+{% block content %}
+<h2>📊 My Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3>{{ total_orders }}</h3>
+                <p class="text-muted">Total Orders</p>
+                <a href="{% url 'store:order_history' %}" class="btn btn-sm btn-primary">View Orders</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3>${{ total_spent }}</h3>
+                <p class="text-muted">Total Spent</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3>{{ payments|length }}</h3>
+                <p class="text-muted">Payments</p>
+                <a href="{% url 'store:payment_list' %}" class="btn btn-sm btn-primary">View Payments</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Recent Orders</h3>
+{% if orders %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                    <td>${{ order.total_amount }}</td>
+                    <td>{{ order.get_status_display }}</td>
+                    <td><a href="{% url 'store:order_detail' order.id %}" class="btn btn-sm btn-info">View</a></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="alert alert-info">
+        No orders yet. <a href="{% url 'store:product_list' %}">Start shopping!</a>
+    </div>
+{% endif %}
+
+<a href="{% url 'store:product_list' %}" class="btn btn-success mt-3">🛒 Continue Shopping</a>
+{% endblock %}
+

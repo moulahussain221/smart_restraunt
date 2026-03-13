@@ -1,0 +1,147 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Products - E-Store{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-5">
+                        <input type="text" name="search" class="form-control form-control-lg" placeholder="🔍 Search products..." value="{{ request.GET.search|default:'' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <select name="category" class="form-select form-select-lg">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg flex-grow-1">Search</button>
+                        <a href="{% url 'store:product_list' %}" class="btn btn-outline-secondary btn-lg">Clear</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Pills -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex gap-2 flex-wrap justify-content-center">
+            <a href="{% url 'store:product_list' %}" class="btn btn-lg {% if not request.GET.category %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-4">
+                🏠 All
+            </a>
+            {% for cat in categories %}
+                <a href="?category={{ cat }}" class="btn btn-lg {% if request.GET.category == cat %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-4">
+                    {% if cat == 'Electronics' %}💻{% elif cat == 'Clothing' %}👕{% elif cat == 'Home & Garden' %}🏠{% elif cat == 'Books' %}📚{% elif cat == 'Sports' %}⚽{% endif %}
+                    {{ cat }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Active Filters -->
+{% if request.GET.category or request.GET.search %}
+<div class="row mb-3">
+    <div class="col-md-12">
+        <div class="alert alert-info d-flex align-items-center gap-2">
+            <span>Showing results for:</span>
+            {% if request.GET.category %}
+                <span class="badge bg-primary">{{ request.GET.category }}</span>
+            {% endif %}
+            {% if request.GET.search %}
+                <span class="badge bg-secondary">"{{ request.GET.search }}"</span>
+            {% endif %}
+            <a href="{% url 'store:product_list' %}" class="btn btn-sm btn-outline-danger ms-auto">✕ Clear All</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Products Grid -->
+<div class="row">
+    {% for product in products %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 shadow-sm product-card">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                {% else %}
+                    <div class="bg-gradient-secondary text-white d-flex align-items-center justify-content-center product-image">
+                        <div class="text-center">
+                            <span style="font-size: 3rem;">📦</span>
+                        </div>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <span class="badge bg-info mb-2">{{ product.category }}</span>
+                    <h5 class="card-title fw-bold">{{ product.name }}</h5>
+                    <p class="card-text text-muted small">{{ product.description|truncatewords:12 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="price fs-5">${{ product.price }}</span>
+                        <span class="{% if product.stock == 0 %}text-danger{% else %}text-success{% endif %} small">
+                            {% if product.stock == 0 %}❌ Out of Stock{% else %}✅ In Stock ({{ product.stock }}){% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'store:product_detail' product.pk %}" class="btn btn-outline-info">👁 View Details</a>
+                        {% if product.stock > 0 %}
+                            <a href="{% url 'store:add_to_cart' product.pk %}" class="btn btn-success">🛒 Add to Cart</a>
+                        {% endif %}
+                        {% if user.is_staff %}
+                            <a href="{% url 'store:product_update' product.pk %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-md-12">
+            <div class="alert alert-warning text-center py-5">
+                <h4>🔍 No products found</h4>
+                <p>Try adjusting your search or browse all products.</p>
+                <a href="{% url 'store:product_list' %}" class="btn btn-primary">View All Products</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination or Load More could go here -->
+
+{% if user.is_staff %}
+<div class="mt-4 p-4 bg-light rounded">
+    <div class="d-flex justify-content-between align-items-center">
+        <h5>Admin Panel</h5>
+        <a href="{% url 'store:product_create' %}" class="btn btn-primary btn-lg">➕ Add New Product</a>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important;
+    }
+    .product-image {
+        height: 200px;
+        object-fit: cover;
+    }
+    .bg-gradient-secondary {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    }
+    .btn.rounded-pill {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,464 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Student Dashboard - Student Management System{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+    .stat-card {
+        border-radius: 15px;
+        transition: transform 0.3s, box-shadow 0.3s;
+        border: none;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+    .stat-icon {
+        font-size: 3rem;
+        opacity: 0.8;
+    }
+    .action-btn {
+        border-radius: 10px;
+        padding: 15px 25px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .action-btn:hover {
+        transform: scale(1.05);
+    }
+    .table-card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    .table-card .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        border: none;
+    }
+    .status-badge {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    .progress-thin {
+        height: 8px;
+        border-radius: 4px;
+    }
+    .sidebar-menu {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    .menu-item {
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: block;
+        color: #333;
+    }
+    .menu-item:hover {
+        background: #f8f9fa;
+        transform: translateX(5px);
+    }
+    .menu-item i {
+        margin-right: 10px;
+    }
+    .upload-item {
+        border-left: 4px solid #667eea;
+        padding: 10px 15px;
+        background: #f8f9fa;
+        margin-bottom: 10px;
+        border-radius: 0 10px 10px 0;
+    }
+    .attendance-pie {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+</style>
+
+<!-- Header Section -->
+<div class="dashboard-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="display-4 fw-bold">🎓 Student Management System</h1>
+            <p class="lead mb-0">Welcome to your comprehensive school management dashboard</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="display-6 fw-bold">{{ total_students }}</div>
+            <p class="mb-0">Total Students</p>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-8">
+                        <h6 class="text-white-50 mb-2">Total Students</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_students }}</h2>
+                    </div>
+                    <div class="col-4 text-end">
+                        <div class="stat-icon">👨‍🎓</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-8">
+                        <h6 class="text-white-50 mb-2">Above 70%</h6>
+                        <h2 class="mb-0 fw-bold">{{ above_70_count }}</h2>
+                    </div>
+                    <div class="col-4 text-end">
+                        <div class="stat-icon">✅</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-danger text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-8">
+                        <h6 class="text-white-50 mb-2">Below 70%</h6>
+                        <h2 class="mb-0 fw-bold">{{ below_70_count }}</h2>
+                    </div>
+                    <div class="col-4 text-end">
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-8">
+                        <h6 class="text-white-50 mb-2">Total Subjects</h6>
+                        <h2 class="mb-0 fw-bold">{{ subjects.count }}</h2>
+                    </div>
+                    <div class="col-4 text-end">
+                        <div class="stat-icon">📚</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card table-card">
+            <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="mb-0 text-white fw-bold">⚡ Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'students:student_create' %}" class="btn btn-primary w-100 action-btn">
+                            <div>👨‍🎓</div>
+                            Add Student
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'students:subject_create' %}" class="btn btn-secondary w-100 action-btn">
+                            <div>📚</div>
+                            Add Subject
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'students:attendance' %}" class="btn btn-success w-100 action-btn">
+                            <div>✅</div>
+                            Mark Attendance
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'students:upload_file' %}" class="btn btn-info w-100 action-btn">
+                            <div>📎</div>
+                            Upload File
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'students:attendance_report' %}" class="btn btn-warning w-100 action-btn">
+                            <div>📊</div>
+                            View Report
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'students:student_list' %}" class="btn btn-dark w-100 action-btn">
+                            <div>📋</div>
+                            All Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="row mb-4">
+    <!-- Students Table -->
+    <div class="col-lg-8 mb-4">
+        <div class="card table-card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">📋 All Students (Sorted Ascending by Name)</h5>
+                <a href="{% url 'students:student_list' %}" class="btn btn-light btn-sm">View All →</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Attendance</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students|slice:":10" %}
+                            <tr>
+                                <td class="ps-4 fw-bold">{{ student.roll_number }}</td>
+                                <td>
+                                    <div class="fw-bold">{{ student.first_name }} {{ student.last_name }}</div>
+                                </td>
+                                <td>{{ student.email }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1 me-2">
+                                            <div class="progress progress-thin">
+                                                <div class="progress-bar {% if student.is_below_70_percent %}bg-danger{% else %}bg-success{% endif %}" 
+                                                     role="progressbar" 
+                                                     style="width: {{ student.attendance_percentage }}%">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="{% if student.is_below_70_percent %}text-danger fw-bold{% else %}text-success fw-bold{% endif %}">
+                                            {{ student.attendance_percentage }}%
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if student.is_below_70_percent %}
+                                        <span class="badge bg-danger status-badge">⚠️ Below 70%</span>
+                                    {% else %}
+                                        <span class="badge bg-success status-badge">✓ Good</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                                    <a href="{% url 'students:attendance_detail' student.pk %}" class="btn btn-sm btn-outline-success">Attendance</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <div class="text-muted">
+                                        <div class="fs-1 mb-2">👨‍🎓</div>
+                                        <p class="mb-0">No students found. Add your first student to get started!</p>
+                                        <a href="{% url 'students:student_create' %}" class="btn btn-primary mt-2">Add Student</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4 mb-4">
+        <!-- Navigation Menu -->
+        <div class="card table-card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0 fw-bold">🧭 Navigation Menu</h5>
+            </div>
+            <div class="card-body p-2">
+                <a href="{% url 'students:dashboard' %}" class="menu-item">
+                    <span>🏠</span> Dashboard Home
+                </a>
+                <a href="{% url 'students:student_list' %}" class="menu-item">
+                    <span>👨‍🎓</span> All Students
+                </a>
+                <a href="{% url 'students:subject_list' %}" class="menu-item">
+                    <span>📚</span> All Subjects
+                </a>
+                <a href="{% url 'students:attendance' %}" class="menu-item">
+                    <span>✅</span> Mark Attendance
+                </a>
+                <a href="{% url 'students:upload_file' %}" class="menu-item">
+                    <span>📎</span> Upload Files
+                </a>
+                <a href="{% url 'students:attendance_report' %}" class="menu-item">
+                    <span>📊</span> Attendance Report
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Uploads -->
+        <div class="card table-card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0 fw-bold">📎 Recent Uploads</h5>
+            </div>
+            <div class="card-body">
+                {% for file in uploaded_files|slice:":5" %}
+                <div class="upload-item">
+                    <div class="fw-bold">{{ file.title }}</div>
+                    <small class="text-muted">
+                        📚 {{ file.subject.name }} | {{ file.uploaded_at|date:"M d, Y" }}
+                    </small>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-3">
+                    <div class="fs-1 mb-2">📂</div>
+                    <p class="mb-0">No files uploaded yet</p>
+                    <a href="{% url 'students:upload_file' %}" class="btn btn-sm btn-info mt-2">Upload File</a>
+                </div>
+                {% endfor %}
+                {% if uploaded_files %}
+                <a href="{% url 'students:my_files' %}" class="btn btn-outline-info w-100 mt-2">View All Files →</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Subjects List -->
+        <div class="card table-card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0 fw-bold">📚 Subjects</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for subject in subjects %}
+                    <a href="{% url 'students:subject_detail' subject.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span>📚 {{ subject.name }}</span>
+                        <span class="badge bg-primary rounded-pill">{{ subject.students.count }}</span>
+                    </a>
+                    {% empty %}
+                    <div class="list-group-item text-center text-muted py-3">
+                        No subjects found
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if subjects %}
+                <div class="card-body border-top">
+                    <a href="{% url 'students:subject_create' %}" class="btn btn-outline-secondary w-100">+ Add Subject</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Attendance Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card table-card">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">📝 Recent Attendance Records</h5>
+                <a href="{% url 'students:attendance' %}" class="btn btn-light btn-sm">Mark New →</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Date</th>
+                                <th>Student</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attendance in recent_attendances|slice:":15" %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold">{{ attendance.date|date:"M d, Y" }}</div>
+                                    <small class="text-muted">{{ attendance.date|date:"l" }}</small>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ attendance.student.first_name }} {{ attendance.student.last_name }}</div>
+                                    <small class="text-muted">{{ attendance.student.roll_number }}</small>
+                                </td>
+                                <td>📚 {{ attendance.subject.name }}</td>
+                                <td>
+                                    {% if attendance.status == 'present' %}
+                                        <span class="badge bg-success status-badge">✅ Present</span>
+                                    {% elif attendance.status == 'absent' %}
+                                        <span class="badge bg-danger status-badge">❌ Absent</span>
+                                    {% elif attendance.status == 'late' %}
+                                        <span class="badge bg-warning status-badge">⏰ Late</span>
+                                    {% else %}
+                                        <span class="badge bg-info status-badge">📋 Excused</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'students:attendance_detail' attendance.student.pk %}" class="btn btn-sm btn-outline-primary">View Student</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <div class="text-muted">
+                                        <div class="fs-1 mb-2">📝</div>
+                                        <p class="mb-0">No attendance records found</p>
+                                        <a href="{% url 'students:attendance' %}" class="btn btn-primary mt-2">Mark Attendance</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Alert Section -->
+{% if below_70_count > 0 %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <div class="fs-2 me-3">⚠️</div>
+            <div>
+                <h4 class="alert-heading mb-1">Attention Required!</h4>
+                <p class="mb-0">There are <strong>{{ below_70_count }} student(s)</strong> with attendance below 70%. 
+                <a href="{% url 'students:attendance_report' %}" class="alert-link">View detailed report →</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
